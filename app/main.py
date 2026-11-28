@@ -16,6 +16,8 @@ from app.api.auth import router as auth_router
 from app.api.agent_registration import router as agent_registration_router
 import os
 from fastapi.middleware.cors import CORSMiddleware
+from app.api.customer_auth import router as customer_auth_router
+from app.api.customer_portal import router as customer_portal_router
 
 app = FastAPI(
     title="AI Customer Support API",
@@ -41,6 +43,16 @@ app.add_middleware(
 
 app.include_router(
     customers_router,
+    prefix="/api/v1"
+)
+
+app.include_router(
+    customer_auth_router,
+    prefix="/api/v1"
+)
+
+app.include_router(
+    customer_portal_router,
     prefix="/api/v1"
 )
 

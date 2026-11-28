@@ -148,10 +148,12 @@ def get_ai_reply_analytics(
     )
     result = database_session.execute(statement).one()
   
-    approved_suggestions = result.approved_suggestions
-    sent_suggestions = result.sent_suggestions
-    rejected_suggestions = result.rejected_suggestions
-    total_suggestions = result.total_suggestions
+    approved_suggestions = result.approved_suggestions or 0
+    sent_suggestions = result.sent_suggestions or 0
+    rejected_suggestions = result.rejected_suggestions or 0
+    total_suggestions = result.total_suggestions or 0
+    pending_suggestions = result.pending_suggestions or 0
+    edited_suggestions = result.edited_suggestions or 0
 
 
     accepted_suggestions = (
@@ -182,11 +184,11 @@ def get_ai_reply_analytics(
 
     return AIReplyAnalyticsResponse(
         total_suggestions=total_suggestions,
-        pending_suggestions=result.pending_suggestions,
+        pending_suggestions=pending_suggestions,
         approved_suggestions=approved_suggestions,
         rejected_suggestions=rejected_suggestions,
         sent_suggestions=sent_suggestions,
-        edited_suggestions=result.edited_suggestions,
+        edited_suggestions=edited_suggestions,
         approval_rate=approval_rate,
         rejection_rate=rejection_rate,
         send_rate=send_rate
