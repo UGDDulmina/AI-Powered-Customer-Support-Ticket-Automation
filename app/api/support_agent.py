@@ -31,11 +31,6 @@ router = APIRouter(
     dependencies=[Depends(require_admin)],
 )
 
-
-# --------------------------------------------------
-# Helper: Retrieve an agent
-# --------------------------------------------------
-
 def get_agent_or_404(
     agent_id: int,
     db: Session,
@@ -52,9 +47,6 @@ def get_agent_or_404(
     return agent
 
 
-# --------------------------------------------------
-# Create basic agent record
-# --------------------------------------------------
 
 @router.post(
     "",
@@ -103,10 +95,6 @@ def create_agent(
     return agent
 
 
-# --------------------------------------------------
-# Get all agents
-# --------------------------------------------------
-
 @router.get(
     "",
     response_model=list[SupportAgentResponse],
@@ -132,11 +120,6 @@ def get_agent(
 
     return agents
 
-
-# --------------------------------------------------
-# Get agent workload
-# Static route must appear before /{agent_id}
-# --------------------------------------------------
 
 @router.get(
     "/workload",
@@ -207,9 +190,6 @@ def get_selected_agent(
     )
 
 
-# --------------------------------------------------
-# Update agent information
-# --------------------------------------------------
 
 @router.put(
     "/{agent_id}",
@@ -238,7 +218,6 @@ def update_agent(
                 detail=f"{field_name} cannot be null",
             )
 
-    # Prevent administrator self-deactivation
 
     if (
         agent.id == admin.id
@@ -249,7 +228,7 @@ def update_agent(
             detail="You cannot deactivate your own account",
         )
 
-    # Prevent activation without a password
+    
 
     if (
         updated_data.get("is_active") is True
@@ -260,7 +239,7 @@ def update_agent(
             detail="Set a password before activating this account",
         )
 
-    # Normalize and validate email
+    
 
     if "email" in updated_data:
 
@@ -312,11 +291,6 @@ def update_agent(
 
     return agent
 
-
-# --------------------------------------------------
-# Activate agent
-# --------------------------------------------------
-
 @router.patch(
     "/{agent_id}/activate",
     response_model=SupportAgentResponse,
@@ -345,11 +319,6 @@ def activate_agent(
     database_session.refresh(agent)
 
     return agent
-
-
-# --------------------------------------------------
-# Deactivate agent
-# --------------------------------------------------
 
 @router.patch(
     "/{agent_id}/deactivate",
@@ -382,10 +351,6 @@ def deactivate(
     return agent
 
 
-# --------------------------------------------------
-# Set or reset agent password
-# --------------------------------------------------
-
 @router.patch(
     "/{agent_id}/reset-password",
     response_model=SupportAgentResponse,
@@ -401,8 +366,6 @@ def reset_agent_password(
         database_session,
     )
 
-    # Prevent an administrator from taking over
-    # another administrator's account through this API.
 
     if agent.role == "admin" and agent.id != admin.id:
         raise HTTPException(
