@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from fastapi import BackgroundTasks
 from app.schemas.ai_automation_job import AIAutomationJobResponse
 from app.services.ticket_automation_service import (
-    generate_ai_suggestion_for_ticket
+    process_ai_automation_job
 )
 
 from app.models.ai_automation_job import AIAutomationJob
@@ -181,12 +181,17 @@ def create_ticket(
 
             database_session.add(assignment_activity)
         
+        database_session.flush()
+
+        job_id = automation_job.id
+
         database_session.commit()
 
         background_tasks.add_task(
-             generate_ai_suggestion_for_ticket,
-             ticket.id
+            process_ai_automation_job,
+            job_id
         )
+
         database_session.refresh(ticket)
 
     except Exception:

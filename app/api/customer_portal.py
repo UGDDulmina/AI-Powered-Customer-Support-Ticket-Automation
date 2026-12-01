@@ -329,6 +329,30 @@ def get_owned_customer_ticket(
     return ticket
 
 @router.get(
+    "/tickets/{ticket_id}",
+    response_model=CustomerTicketResponse,
+)
+def get_customer_ticket(
+    ticket_id: int = Path(
+        gt=0,
+        le=2147483647,
+    ),
+    db: Session = Depends(get_db),
+    current_customer: Customer = Depends(
+        get_current_customer
+    ),
+):
+    ticket = get_owned_customer_ticket(
+        ticket_id=ticket_id,
+        customer_id=current_customer.id,
+        db=db,
+    )
+
+    return CustomerTicketResponse.model_validate(
+        ticket
+    )
+
+@router.get(
     "/tickets/{ticket_id}/messages",
     response_model=list[CustomerMessageResponse],
 )
