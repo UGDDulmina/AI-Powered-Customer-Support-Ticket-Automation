@@ -61,7 +61,10 @@ jobs:
 
       - name: Discover backend tests
         run: python -m pytest --collect-only -q
+      
 
+      - name: Run backend tests
+        run: python -m pytest -q
 
       - name: Start FastAPI
         run: |
