@@ -68,7 +68,7 @@ jobs:
       
 
       - name: Run backend tests
-        run: python -m pytest -q
+        run: python -m pytest -q --tb=short
 
       - name: Start FastAPI
         run: |
