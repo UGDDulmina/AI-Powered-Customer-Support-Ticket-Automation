@@ -67,8 +67,21 @@ jobs:
         run: python -m pytest --collect-only -q
       
 
+
       - name: Run backend tests
-        run: python -m pytest -q --tb=short
+        run: |
+          mkdir -p test-reports
+          python -m pytest -q --tb=short --junitxml=test-reports/pytest-results.xml --html=test-reports/pytest-report.html --self-contained-html
+
+      - name: Upload backend test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: test-reports/
+          if-no-files-found: warn
+          retention-days: 14
+
 
       - name: Start FastAPI
         run: |
