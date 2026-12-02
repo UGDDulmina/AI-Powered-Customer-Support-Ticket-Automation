@@ -54,6 +54,13 @@ jobs:
 
       - name: Verify database migrations
         run: alembic current
+      
+
+      - name: Verify pytest installation
+        run: python -m pytest --version
+
+      - name: Discover backend tests
+        run: python -m pytest --collect-only -q
 
 
       - name: Start FastAPI
