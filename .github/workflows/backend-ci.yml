@@ -54,3 +54,84 @@ jobs:
 
       - name: Verify database migrations
         run: alembic current
+
+
+      - name: Start FastAPI
+        run: |
+          nohup python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > fastapi.log 2>&1 &
+          echo $! > fastapi.pid
+
+      - name: Verify FastAPI startup
+        run: |
+          python - <<'PY'
+          import time
+          import urllib.request
+
+          url = "http://127.0.0.1:8000/openapi.json"
+
+          for attempt in range(30):
+              try:
+                  with urllib.request.urlopen(url, timeout=2) as response:
+                      if response.status == 200:
+                          print("FastAPI started successfully")
+                          break
+              except Exception as exc:
+                  print(f"Attempt {attempt + 1}: {exc}")
+                  time.sleep(1)
+          else:
+              raise SystemExit("FastAPI startup verification failed")
+          PY
+
+      - name: Show FastAPI logs on failure
+        if: failure()
+        run: |
+          if [ -f fastapi.log ]; then
+            cat fastapi.log
+          fi
+          ```
+
+          **What this does:**
+
+          1. Starts your FastAPI backend on port `8000`.
+          2. Requests `/openapi.json` to confirm the API is responding.
+          3. Displays FastAPI error logs if the startup fails.
+
+          We're using `/openapi.json` because FastAPI normally provides it automatically. This avoids requiring a new health-check endpoint.
+
+          ### Step 3: Save and push
+
+          Open PowerShell in the backend folder:
+
+          ```powershell
+          cd D:\Python\ai-support-system\ai-support-backend
+          ```
+
+          Run:
+
+          ```powershell
+          git add .github/workflows/backend-ci.yml
+          git commit -m "ci: start and verify FastAPI in GitHub Actions"
+          git push
+          ```
+
+          ### Step 4: Check GitHub Actions
+
+          Open your backend repository on GitHub and navigate to **Actions → Backend CI**.
+
+          Check these steps:
+
+          | Step | Expected result |
+          |---|---|
+          | Install dependencies | Pass |
+          | Apply database migrations | Pass |
+          | Verify database migrations | Pass |
+          | Start FastAPI | Pass |
+          | Verify FastAPI startup | Pass |
+
+          If `Verify FastAPI startup` fails, open **Show FastAPI logs on failure** and inspect the error. This could reveal additional required configuration, an incorrect application import path, or a backend startup problem.
+
+          ### Acceptance criteria
+
+          This step is complete when FastAPI starts successfully and `/openapi.json` returns HTTP 200 in GitHub Actions.
+
+          After that, we'll move to **Phase 20.3.5 — Run automated backend tests in CI**, using the isolated PostgreSQL test database.
