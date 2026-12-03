@@ -35,6 +35,20 @@ def generate_ticket_reply(
 
     load_dotenv()
 
+
+    if (
+        os.getenv("APP_ENV") == "testing"
+        and os.getenv("E2E_MOCK_AI") == "true"
+    ):
+        return (
+            "Thank you for contacting our support team. "
+            "We have received your request and understand your concern. "
+            "Please provide any additional details that may help us "
+            "investigate the issue. Our support team will review the "
+            "information and guide you through the next steps."
+        )
+
+
     client = OpenAI(
             api_key=os.getenv("OPENROUTER_API_KEY"),
             base_url="https://openrouter.ai/api/v1"
